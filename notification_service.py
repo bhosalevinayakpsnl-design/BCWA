@@ -4,7 +4,7 @@ import email_service
 def send(notification_payload):
     """
     Email-Only notification dispatcher.
-    All notification dispatches route exclusively via Brevo SMTP Email engine.
+    All notification dispatches route exclusively via SMTP Email engine.
     """
     recipient_email = notification_payload.get('recipient_email') or 'bhosalevinayakwe@gmail.com'
     subject = notification_payload.get('email_subject', 'BCWA Renewal Notification')

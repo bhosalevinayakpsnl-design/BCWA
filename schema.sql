@@ -1,6 +1,6 @@
 -- ============================================================================
--- BOISAR WELFARE CHEMIST ASSOCIATION (BCWA) PORTAL - SUPABASE SCHEMA
--- Database: Supabase PostgreSQL
+-- BOISAR WELFARE CHEMIST ASSOCIATION (BCWA) PORTAL - FIREBASE FIRESTORE SCHEMA
+-- Database: Firebase Firestore Collections (bcwa-233d5)
 -- ============================================================================
 
 -- Enable UUID extension

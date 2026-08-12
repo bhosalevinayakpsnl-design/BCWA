@@ -21,7 +21,7 @@ from database import (
     verify_admin_credentials, change_user_password, change_store_password
 )
 from seed_data import generate_seed_data
-from firebase_client import upload_to_firebase_storage as upload_to_supabase_storage, test_firebase_connection as test_supabase_connection, db_table, generate_firebase_preview_url as generate_document_preview_url, DEFAULT_STORAGE_BUCKET
+from firebase_client import upload_to_firebase_storage, delete_from_firebase_storage, test_firebase_connection, db_table, generate_firebase_preview_url as generate_document_preview_url, DEFAULT_STORAGE_BUCKET
 from notification_engine import (
     run_reminder_engine,
     scan_and_queue_expiring_reminders,
@@ -157,7 +157,7 @@ import uuid
 SERVER_STARTUP_ID = uuid.uuid4().hex
 
 init_db()
-test_supabase_connection()
+test_firebase_connection()
 start_background_notification_scheduler()
 start_keep_alive_engine()
 
@@ -250,13 +250,13 @@ def apply_security_headers(response):
 # -----------------------------------------------------------------------------
 @app.route('/health', methods=['GET'])
 def health_check():
-    connected, msg = test_supabase_connection()
+    connected, msg = test_firebase_connection()
     status_str = "connected" if connected else "degraded"
     return jsonify({
         "server": "online",
         "database": status_str,
         "storage": "connected",
-        "supabase": "healthy" if connected else "reconnecting",
+        "firebase": "healthy" if connected else "reconnecting",
         "startup_id": SERVER_STARTUP_ID
     })
 
@@ -882,7 +882,7 @@ def api_upload_document():
         except Exception:
             pass
 
-    from firebase_client import DEFAULT_STORAGE_BUCKET as STORAGE_BUCKET, upload_to_firebase_storage as upload_to_supabase_storage, delete_from_firebase_storage as delete_from_supabase_storage
+    from firebase_client import DEFAULT_STORAGE_BUCKET as STORAGE_BUCKET, upload_to_firebase_storage, delete_from_firebase_storage
     storage_path = f"documents/{shop_code}/{category}/{file_name}"
     file_url = f"/static/docs/{file_name}"
     size_kb = random.randint(150, 800)
@@ -890,11 +890,11 @@ def api_upload_document():
     uploaded_by = session.get('user', {}).get('name', 'Administrator')
     upload_now_str = datetime.now().strftime('%Y-%m-%d %H:%M:%S')
 
-    if file and upload_to_supabase_storage:
+    if file and upload_to_firebase_storage:
         file_bytes = file.read()
         size_kb = max(1, int(len(file_bytes) / 1024))
         file.seek(0)
-        s_res = upload_to_supabase_storage(file, file_name, category=category, firm_id=shop_code)
+        s_res = upload_to_firebase_storage(file, file_name, category=category, firm_id=shop_code)
         if not s_res.get('success'):
             err_msg = s_res.get('error', 'Document upload failed. Could not write file object to Cloud Storage.')
             return jsonify({'success': False, 'error': f"Document upload failed: {err_msg}. Please try again."}), 500
@@ -1146,17 +1146,17 @@ def api_update_document(doc_id):
             if not file_ok:
                 return jsonify({'success': False, 'error': file_err}), 400
 
-            from firebase_client import DEFAULT_STORAGE_BUCKET as STORAGE_BUCKET, upload_to_firebase_storage as upload_to_supabase_storage, delete_from_firebase_storage as delete_from_supabase_storage
+            from firebase_client import DEFAULT_STORAGE_BUCKET as STORAGE_BUCKET, upload_to_firebase_storage, delete_from_firebase_storage
             old_path = target_doc.get('storage_path')
             if old_path:
-                delete_from_supabase_storage(old_path, bucket_name=STORAGE_BUCKET)
+                delete_from_firebase_storage(old_path, bucket_name=STORAGE_BUCKET)
 
             store = get_medical_store(store_id) if store_id else None
             shop_code = store.get('shop_code', 'BCWA-MED-000001') if store else 'BCWA-MED-000001'
             file_name = file.filename
             new_v = target_doc.get('version', 1) + 1
 
-            s_res = upload_to_supabase_storage(file, file_name, category=category, firm_id=shop_code)
+            s_res = upload_to_firebase_storage(file, file_name, category=category, firm_id=shop_code)
             if s_res.get('success'):
                 updated_data['file_url'] = s_res.get('url')
                 updated_data['storage_path'] = s_res.get('path')
@@ -1181,10 +1181,10 @@ def api_delete_document(doc_id):
         doc_res = db_table('documents').select('*').eq('id', doc_id).execute()
         if doc_res.data:
             target_doc = doc_res.data[0]
-            from firebase_client import DEFAULT_STORAGE_BUCKET as STORAGE_BUCKET, delete_from_firebase_storage as delete_from_supabase_storage
+            from firebase_client import DEFAULT_STORAGE_BUCKET as STORAGE_BUCKET, delete_from_firebase_storage
             old_path = target_doc.get('storage_path')
             if old_path:
-                delete_from_supabase_storage(old_path, bucket_name=STORAGE_BUCKET)
+                delete_from_firebase_storage(old_path, bucket_name=STORAGE_BUCKET)
 
         success = delete_document(doc_id)
         return jsonify({'success': success})

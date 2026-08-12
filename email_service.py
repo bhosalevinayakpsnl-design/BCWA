@@ -5,11 +5,11 @@ from email.mime.text import MIMEText
 from email.mime.multipart import MIMEMultipart
 
 def get_smtp_config():
-    host = os.environ.get('BREVO_SMTP_HOST') or os.environ.get('SMTP_HOST') or 'smtp-relay.brevo.com'
-    port = int(os.environ.get('BREVO_SMTP_PORT') or os.environ.get('SMTP_PORT') or 587)
-    username = os.environ.get('BREVO_SMTP_USERNAME') or os.environ.get('SMTP_USERNAME') or ''
-    password = os.environ.get('BREVO_SMTP_PASSWORD') or os.environ.get('SMTP_PASSWORD') or ''
-    from_email = os.environ.get('EMAIL_FROM') or username or 'noreply@bcwaportal.in'
+    host = os.environ.get('SMTP_HOST') or os.environ.get('BREVO_SMTP_HOST') or 'smtp.gmail.com'
+    port = int(os.environ.get('SMTP_PORT') or os.environ.get('BREVO_SMTP_PORT') or 587)
+    username = os.environ.get('SMTP_USERNAME') or os.environ.get('BREVO_SMTP_USERNAME') or ''
+    password = os.environ.get('SMTP_PASSWORD') or os.environ.get('BREVO_SMTP_PASSWORD') or ''
+    from_email = os.environ.get('EMAIL_FROM') or username or 'bhosalevinayakpsnl@gmail.com'
     from_name = os.environ.get('EMAIL_FROM_NAME') or 'Boisar Welfare Chemist Association (BCWA)'
 
     return {
@@ -54,7 +54,7 @@ def verify_smtp():
     """Verify SMTP configuration and test server connectivity."""
     cfg = get_smtp_config()
     if not cfg['username'] or not cfg['password']:
-        return False, "Brevo / SMTP credentials (BREVO_SMTP_USERNAME/PASSWORD) not set in environment"
+        return False, "SMTP credentials (SMTP_USERNAME/PASSWORD) not set in environment"
 
     ports_to_try = [cfg['port']]
     for p in [2525, 465, 587]:

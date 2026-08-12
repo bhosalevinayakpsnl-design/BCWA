@@ -1,5 +1,6 @@
+import os
 import random
-from datetime import datetime, timedelta
+from datetime import datetime
 from database import init_db
 from firebase_client import db_table
 from werkzeug.security import generate_password_hash
@@ -44,13 +45,6 @@ DOC_CATEGORIES = [
 
 QUALIFICATIONS = ["B.Pharm", "D.Pharm", "M.Pharm", "Pharm.D"]
 
-import os
-import glob
-from datetime import datetime
-from database import init_db
-from firebase_client import db_table, get_supabase_client
-from werkzeug.security import generate_password_hash
-
 def clear_production_database():
     """
     Clears all demo/sample records from all database tables and storage.
@@ -63,7 +57,7 @@ def clear_production_database():
     admin_user = {
         'id': 'VIN2821',
         'name': 'Vinayak',
-        'email': 'vin2821@bcwaportal.in',
+        'email': 'bhosalevinayakpsnl@gmail.com',
         'password': generate_password_hash('2821'),
         'role': 'Administrator',
         'status': 'Active',
@@ -73,32 +67,19 @@ def clear_production_database():
     }
 
     try:
-        client = get_supabase_client()
-        if client:
-            # Delete all non-admin users
+        # Clear Firestore collections
+        for table_name in ['documents', 'pharmacists', 'medical_stores', 'store_accounts', 'notification_queue', 'notification_logs', 'notifications', 'activity_logs']:
             try:
-                client.table('users').delete().neq('id', 'VIN2821').execute()
-            except Exception:
-                pass
-
-            # Delete all records from production tables
-            for table_name in ['documents', 'pharmacists', 'medical_stores', 'store_accounts', 'notification_queue', 'notification_logs', 'notifications', 'activity_logs']:
-                try:
-                    rows = client.table(table_name).select('*').execute().data or []
-                    if rows:
-                        # Delete by ID list if present
-                        ids = [str(r.get('id')) for r in rows if r.get('id')]
-                        if ids:
-                            for chunk in [ids[i:i + 100] for i in range(0, len(ids), 100)]:
-                                client.table(table_name).delete().in_('id', chunk).execute()
-                        else:
-                            client.table(table_name).delete().neq('created_at', '1900-01-01').execute()
-                except Exception as e_tbl:
-                    print(f"[SUPABASE PURGE NOTICE {table_name}] {e_tbl}")
+                rows = db_table(table_name).select('*').execute().data or []
+                for r in rows:
+                    if r.get('id') and r.get('id') != 'VIN2821':
+                        db_table(table_name).delete().eq('id', r.get('id')).execute()
+            except Exception as e_tbl:
+                print(f"[FIRESTORE PURGE NOTICE {table_name}] {e_tbl}")
     except Exception as e:
-        print(f"[SUPABASE PURGE NOTICE] {e}")
+        print(f"[FIRESTORE PURGE NOTICE] {e}")
 
-    # Wipe local store tables
+    # Wipe local memory caches
     try:
         from database import _MEM_STORES, _MEM_PHARMACISTS, _MEM_USERS
         _MEM_STORES.clear()

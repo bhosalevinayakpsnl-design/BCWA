@@ -169,7 +169,7 @@ def generate_reminder_html_email(recipient_name, store_name, doc_name, doc_num, 
     """
     return html
 
-def generate_smtp_test_html_email(recipient_email, server_time, environment, supabase_status, smtp_status, render_id):
+def generate_smtp_test_html_email(recipient_email, server_time, environment, firebase_status, smtp_status, deployment_id):
     return f"""
     <!DOCTYPE html>
     <html>
@@ -203,15 +203,15 @@ def generate_smtp_test_html_email(recipient_email, server_time, environment, sup
                 </div>
 
                 <p style="color: #4B5563; line-height: 1.5; font-size: 14px;">
-                    This email confirms that Brevo / SMTP configuration for <strong>{recipient_email}</strong> is operational and sending emails correctly.
+                    This email confirms that SMTP configuration for <strong>{recipient_email}</strong> is operational and sending emails correctly.
                 </p>
 
                 <table class="info-table">
                     <tr><td class="info-label">Server Time (UTC):</td><td class="info-val">{server_time}</td></tr>
                     <tr><td class="info-label">Environment:</td><td class="info-val">{environment}</td></tr>
-                    <tr><td class="info-label">Supabase Connection:</td><td class="info-val">{supabase_status}</td></tr>
+                    <tr><td class="info-label">Firebase Connection:</td><td class="info-val">{firebase_status}</td></tr>
                     <tr><td class="info-label">SMTP Status:</td><td class="info-val">{smtp_status}</td></tr>
-                    <tr><td class="info-label">Render Deployment ID:</td><td class="info-val">{render_id}</td></tr>
+                    <tr><td class="info-label">Deployment ID:</td><td class="info-val">{deployment_id}</td></tr>
                 </table>
             </div>
 
@@ -228,16 +228,16 @@ def send_admin_test_email():
     to_email = cfg['from_email']
     subject = "BCWA SMTP Test Successful"
 
-    from supabase_client import test_supabase_connection
-    connected, _ = test_supabase_connection()
-    supabase_status = "Connected" if connected else "Degraded"
+    from firebase_client import test_firebase_connection
+    connected, _ = test_firebase_connection()
+    firebase_status = "Connected" if connected else "Degraded"
 
     env_mode = os.environ.get('FLASK_ENV', 'development').capitalize()
-    render_id = os.environ.get('RENDER_SERVICE_ID', 'Localhost Server')
+    deployment_id = os.environ.get('K_SERVICE', 'Firebase Hosting')
     server_time = datetime.now().strftime('%Y-%m-%d %H:%M:%S UTC')
     smtp_status = f"Connected via {cfg['host']}:{cfg['port']}"
 
-    html = generate_smtp_test_html_email(to_email, server_time, env_mode, supabase_status, smtp_status, render_id)
+    html = generate_smtp_test_html_email(to_email, server_time, env_mode, firebase_status, smtp_status, deployment_id)
 
     try:
         ok, msg = email_service.send_html_email(to_email, subject, html)
@@ -276,7 +276,7 @@ def generate_email_subject(doc_name, days_remaining):
         return f"BCWA Reminder – {doc_name} expires in {days_remaining} days"
 
 def safe_insert_queue_payload(queue_payload):
-    """Safely inserts queue item with fallback for missing schema columns in remote Supabase."""
+    """Safely inserts queue item with fallback for missing schema columns in Firestore."""
     try:
         db_table('notification_queue').insert(queue_payload).execute()
     except Exception:

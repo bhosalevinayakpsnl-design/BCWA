@@ -1,28 +1,25 @@
 # Boisar Welfare Chemist Association (BCWA) Portal 🏥
 
-An enterprise-grade document management, pharmacist tracking, compliance scoring, and license renewal portal for the Boisar Welfare Chemist Association (BCWA), powered by **Flask** and **Supabase PostgreSQL & Storage**.
+An enterprise-grade document management, pharmacist tracking, compliance scoring, and license renewal portal for the Boisar Welfare Chemist Association (BCWA), powered by **Firebase Hosting**, **Firebase Firestore**, **Firebase Storage**, and **Firebase Cloud Functions**.
 
 ---
 
 ## 🚀 Quick Start Local Setup (< 5 Minutes)
 
 ### 1. Prerequisites
-- Python 3.9+
-- Git
+- Python 3.11+
+- Firebase CLI (`firebase-tools`)
 
 ### 2. Clone Repository & Setup Virtual Environment
 ```bash
-git clone https://github.com/Omkaringale96/BCWA.git
+git clone https://github.com/bhosalevinayakpsnl-design/BCWA.git
 cd BCWA
 
 # Create virtual environment
 python3 -m venv .venv
 
 # Activate virtual environment
-# On macOS / Linux:
 source .venv/bin/activate
-# On Windows:
-# .venv\Scripts\activate
 ```
 
 ### 3. Install Dependencies
@@ -36,28 +33,20 @@ Copy `.env.example` to `.env.development`:
 cp .env.example .env.development
 ```
 
-Open `.env.development` and add your **Supabase credentials** (obtained from **Supabase Dashboard &rarr; Project Settings &rarr; API**):
+Configure your **Firebase credentials** (Project ID: `bcwa-233d5`):
 ```env
 FLASK_ENV=development
 DEBUG=True
 PORT=5000
-
 FLASK_SECRET_KEY=bcwa_portal_dev_secret_key_2026
 
-SUPABASE_URL=https://your-project.supabase.co
-SUPABASE_ANON_KEY=sb_publishable_your_anon_key
-SUPABASE_SERVICE_KEY=sb_secret_your_service_role_key
+FIREBASE_PROJECT_ID=bcwa-233d5
+FIREBASE_STORAGE_BUCKET=bcwa-233d5.firebasestorage.app
 ```
 
 ### 5. Run Local Server
-You can launch the portal locally using either command:
-
 ```bash
 python app.py
-```
-or
-```bash
-flask run
 ```
 
 Open your browser and navigate to:
@@ -68,41 +57,28 @@ Open your browser and navigate to:
 ## 🛠️ Local Development Features
 
 - **⚡ Live Code Auto-Reload**: Modifying Python, HTML, or CSS files automatically triggers instant reloads.
-- **🔍 Debug Console & Stack Traces**: Full un-truncated stack trace logging for troubleshooting.
-- **☁️ Live Supabase Connection**: Uploads documents and syncs database changes immediately to your Supabase cloud backend.
-- **🔒 Relaxed Session Cookies**: Allows testing on `http://localhost:5000` without requiring HTTPS certificates.
+- **🔍 Debug Console**: Full un-truncated logging for troubleshooting.
+- **🔥 Live Firebase Sync**: Uploads documents to Firebase Storage and syncs Firestore database changes in real-time.
 
 ---
 
-## 🔒 Security & Environment Architecture
+## 🔒 Security & Infrastructure
 
-| Feature | Development (`localhost`) | Production (`Render`) |
+| Feature | Development (`localhost`) | Production (`Firebase Hosting`) |
 | :--- | :--- | :--- |
 | **`FLASK_ENV`** | `development` | `production` |
-| **`DEBUG`** | `True` (Live Reload & Tracebacks) | `False` (Internal Error Masking) |
-| **Session Cookies** | `HttpOnly=True`, `Secure=False` | `HttpOnly=True`, `Secure=True`, `SameSite=Lax` |
-| **Security Headers** | `X-Frame-Options: DENY`, `nosniff` | `X-Frame-Options: DENY`, `nosniff`, `CSP` |
-| **Credentials** | Read from `.env.development` | Read from Render Environment Variables |
+| **`DEBUG`** | `True` | `False` |
+| **Hosting** | Local Flask Server | Firebase Hosting (`https://bcwa-233d5.web.app`) |
+| **Database** | Firebase Firestore (`bcwa-233d5`) | Firebase Firestore (`bcwa-233d5`) |
+| **Storage** | Firebase Storage | Firebase Storage |
 
 ---
 
-## 🌐 Deploying to Production (Render)
+## 🌐 Deploying to Production (Firebase Hosting)
 
-Production deployment is fully automated. Pushing your changes to `main` branch triggers auto-deployment on Render:
+Production deployment is fully automated on push to `main` via Firebase App Hosting & GitHub Actions, or manually via:
 
 ```bash
-git add .
-git commit -m "Add new feature"
-git push origin main
-```
-
-No code changes or environment adjustments are required when deploying. Render automatically uses `ProductionConfig` via environment variables.
-
----
-
-## 🧪 Running Unit Tests
-
-Run the full automated test suite (10 test modules):
-```bash
-python3 test_app.py
+python build_public.py
+firebase deploy --only hosting
 ```

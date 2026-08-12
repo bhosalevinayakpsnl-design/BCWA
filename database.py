@@ -5,7 +5,7 @@ import random
 import logging
 from datetime import datetime, timedelta
 from werkzeug.security import generate_password_hash, check_password_hash
-from firebase_client import db_table, upload_to_firebase_storage as upload_to_supabase_storage, test_firebase_connection as test_supabase_connection
+from firebase_client import db_table, upload_to_firebase_storage, test_firebase_connection
 
 def get_db_connection():
     """Compatibility wrapper returning proxy client interface"""
@@ -94,7 +94,7 @@ def cache_clear():
 
 def init_db():
     """Initializes startup connection test and verifies primary admin user with hashed password"""
-    connected, msg = test_supabase_connection()
+    connected, msg = test_firebase_connection()
     now_str = datetime.now().strftime('%Y-%m-%d %H:%M:%S')
     try:
         admin_user = {

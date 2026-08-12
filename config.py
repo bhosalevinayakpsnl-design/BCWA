@@ -14,10 +14,7 @@ class BaseConfig:
     SESSION_COOKIE_SAMESITE = 'Lax'
     PERMANENT_SESSION_LIFETIME = timedelta(minutes=60)
     
-    SUPABASE_URL = (os.environ.get('SUPABASE_URL') or '').strip().strip('"').strip("'")
-    SUPABASE_ANON_KEY = (os.environ.get('SUPABASE_ANON_KEY') or '').strip().strip('"').strip("'")
-    SUPABASE_SERVICE_KEY = (os.environ.get('SUPABASE_SERVICE_KEY') or os.environ.get('SUPABASE_KEY') or '').strip().strip('"').strip("'")
-    SUPABASE_STORAGE_BUCKET = os.environ.get('SUPABASE_STORAGE_BUCKET', 'documents')
+    FIREBASE_STORAGE_BUCKET = os.environ.get('FIREBASE_STORAGE_BUCKET', 'bcwa-233d5.firebasestorage.app')
 
 class DevelopmentConfig(BaseConfig):
     ENV = 'development'
