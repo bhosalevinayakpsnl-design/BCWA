@@ -55,6 +55,7 @@ CREATE TABLE IF NOT EXISTS medical_stores (
     fssai_number TEXT NOT NULL,
     fssai_issue_date DATE NOT NULL,
     fssai_expiry_date DATE NOT NULL,
+    fda_id TEXT DEFAULT 'FDA-MH-TZ4-001',
     status TEXT DEFAULT 'Active',
     compliance_score INTEGER DEFAULT 100,
     compliance_status TEXT DEFAULT 'Excellent',

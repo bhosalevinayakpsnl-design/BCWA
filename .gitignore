@@ -8,3 +8,5 @@ __pycache__/
 .venv/
 firebase_credentials.json
 *-firebase-adminsdk-*.json
+.bin/
+*.zip

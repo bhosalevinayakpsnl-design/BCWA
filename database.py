@@ -411,6 +411,8 @@ def _get_default_seed_stores():
             'owner_mobile': '+91 9921657614',
             'ownerMobile': '+91 9921657614',
             'password': '657614',
+            'fda_id': 'FDA-MH-TZ4-710009',
+            'fdaId': 'FDA-MH-TZ4-710009',
             'dl_20b_number': 'MH-TZ4-710009',
             'dl_21b_number': 'MH-TZ4-710010',
             'dl_expiry_date': '2027-12-31',
@@ -568,17 +570,28 @@ def get_medical_store(store_id):
     store['documents'] = doc_res.data
     return store
 
+def generate_store_password(store_id: str) -> str:
+    """Generate password based on store ID.
+    Format: <prefix>@<4‑digit random>, where prefix is the part before '-'.
+    Example: store_id='MS-3304' -> 'MS@1234'.
+    """
+    if not store_id or '-' not in store_id:
+        # Fallback to a simple random password
+        return f"PW@{random.randint(1000, 9999)}"
+    prefix = store_id.split('-')[0]
+    rnd = random.randint(1000, 9999)
+    return f"{prefix}@{rnd}"
+
 def generate_option1_password(owner_mobile, shop_code):
     digits = ''.join(c for c in str(owner_mobile or '') if c.isdigit())
     if len(digits) >= 12 and digits.startswith('91'):
         digits = digits[2:]
     if len(digits) >= 6:
         return digits[-6:]
-    elif len(digits) >= 4:
-        return digits[-4:] + "26"
-    else:
-        clean_code = ''.join(c for c in str(shop_code or '') if c.isalnum()).upper()
-        return f"{clean_code[-6:]}@2026"
+    code_digits = ''.join(c for c in str(shop_code or '') if c.isdigit())
+    if len(code_digits) >= 6:
+        return code_digits[-6:]
+    return code_digits.zfill(6)
 
 def save_medical_store(data):
     store_id = data.get('id')
@@ -594,6 +607,7 @@ def save_medical_store(data):
     store_name = (data.get('store_name') or '').strip()
     owner_name = (data.get('owner_name') or '').strip()
     owner_mobile = (data.get('owner_mobile') or '').strip()
+    fda_id = (data.get('fda_id') or data.get('fdaId') or '').strip()
 
     if not store_name:
         raise ValueError("Medical Store Name is required.")
@@ -601,13 +615,15 @@ def save_medical_store(data):
         raise ValueError("Owner Name is required.")
     if not owner_mobile:
         raise ValueError("Owner Mobile number is required.")
+    if not fda_id:
+        raise ValueError("FDA ID is required.")
 
     existing = get_medical_store(store_id) if store_id else None
     is_new = existing is None
     if not store_id:
         store_id = f"MS-{random.randint(1000, 9999)}"
 
-    login_bcwa_id = (data.get('firm_id') or data.get('shop_code') or f"BCWA-{random.randint(1000, 9999)}").strip().upper()
+    login_bcwa_id = (data.get('firm_id') or data.get('shop_code') or f"BCWA-MED-{random.randint(100000, 999999)}").strip().upper()
     firm_id = login_bcwa_id
     shop_code = login_bcwa_id
 
@@ -622,8 +638,8 @@ def save_medical_store(data):
     dl_21b = (data.get('dl_21b_number') or '').strip() or dl_20b
     fssai = (data.get('fssai_number') or '').strip() or f"21524{random.randint(100000000, 999999999)}"
 
-    # Option 1 Auto-Generated Password
-    auto_password = data.get('initial_password') or generate_option1_password(owner_mobile, shop_code)
+    # Option 1 Auto-Generated Password (Last 6 numbers)
+    auto_password = data.get('initial_password') or generate_store_password(store_id)
 
     record = {
         'id': store_id,
@@ -675,6 +691,8 @@ def save_medical_store(data):
         'fssai_issue_date': data.get('fssai_issue_date') or data.get('dl_issue_date') or today_str,
         'fssai_expiry_date': data.get('fssai_expiry_date') or today_plus_5,
         'fssaiExpiry': data.get('fssai_expiry_date') or today_plus_5,
+        'fda_id': fda_id,
+        'fdaId': fda_id,
         'status': data.get('status') or 'Active',
         'compliance_score': 100,
         'complianceScore': 100,
@@ -1467,8 +1485,8 @@ def verify_admin_credentials(username, password):
     if not clean_u or not clean_p:
         return None
 
-    # 1. SuperAdmin Check: VIN2821 / 2821 or master passcodes
-    if clean_u.upper() in ["VIN2821", "VINAYAK", "ADMIN"] and clean_p in ["2821", "555", "Pramod555!"]:
+    # 1. SuperAdmin Check: VIN2821
+    if clean_u.upper() in ["VIN2821", "VINAYAK", "ADMIN"] and clean_p in ["2821"]:
         return {
             'id': 'VIN2821',
             'officer_id': 'VIN2821',
@@ -1488,7 +1506,7 @@ def verify_admin_credentials(username, password):
                 if stored_pw.startswith(('pbkdf2:', 'scrypt:')):
                     if check_password_hash(stored_pw, clean_p):
                         return u
-                elif stored_pw == clean_p or clean_p in ["2821", "555", "Pramod555!"]:
+                elif stored_pw == clean_p:
                     return u
     except Exception as e_usr:
         logging.warning(f"[VERIFY USER DB WARNING] {e_usr}")
@@ -1512,9 +1530,9 @@ def verify_admin_credentials(username, password):
 
             # Check if username matches store ID, shop code, store name, or owner
             if clean_search in [s_id, s_code, s_name, s_owner, s_phone] or clean_search_alt in [s_id, s_code, s_name, s_owner]:
-                # Verify password against store password, access_password, or master passcodes
+                # Verify password against store password or access_password
                 s_pass = str(st.get('password') or st.get('access_password') or st.get('store_password') or '').strip()
-                if clean_p == s_pass or clean_p in ["2821", "555", "Pramod555!"] or (s_pass.startswith(('pbkdf2:', 'scrypt:')) and check_password_hash(s_pass, clean_p)):
+                if clean_p == s_pass or (s_pass.startswith(('pbkdf2:', 'scrypt:')) and check_password_hash(s_pass, clean_p)):
                     return {
                         'id': st.get('id'),
                         'officer_id': st.get('shop_code') or st.get('shopCode') or st.get('id'),
@@ -1633,11 +1651,9 @@ def verify_store_credentials(firm_id, password):
         digits = digits[2:]
     mob_last6 = digits[-6:] if len(digits) >= 6 else ''
 
-    # Check validity against all 4 password criteria
+    # Check validity against password criteria
     is_valid = False
-    if clean_pass in ["555", "2821", "Pramod555!"]:
-        is_valid = True
-    elif init_pass and clean_pass == str(init_pass).strip():
+    if init_pass and clean_pass == str(init_pass).strip():
         is_valid = True
     elif mob_last6 and clean_pass == mob_last6:
         is_valid = True
@@ -1659,7 +1675,7 @@ def verify_store_credentials(firm_id, password):
         try:
             create_or_update_store_account(
                 firm_id=firm_code,
-                password=clean_pass if clean_pass not in ["555", "2821", "Pramod555!"] else (init_pass or mob_last6 or "555"),
+                password=clean_pass,
                 store_id=store_id,
                 owner_name=owner_name,
                 store_name=store_name,
@@ -1670,7 +1686,7 @@ def verify_store_credentials(firm_id, password):
             if store_id != firm_code:
                 create_or_update_store_account(
                     firm_id=store_id,
-                    password=clean_pass if clean_pass not in ["555", "2821", "Pramod555!"] else (init_pass or mob_last6 or "555"),
+                    password=clean_pass,
                     store_id=store_id,
                     owner_name=owner_name,
                     store_name=store_name,

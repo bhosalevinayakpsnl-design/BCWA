@@ -146,7 +146,7 @@ def generate_reminder_html_email(recipient_name, store_name, doc_name, doc_num, 
                     </div>
 
                     <div class="btn-group">
-                        <a href="https://bcwa.onrender.com" class="btn-primary" target="_blank">View Portal</a>
+                        <a href="https://bcwa-233d5.web.app" class="btn-primary" target="_blank">View Portal</a>
                         <a href="mailto:support@bcwaportal.in" class="btn-secondary">Contact BCWA</a>
                     </div>
                 </div>
@@ -156,7 +156,7 @@ def generate_reminder_html_email(recipient_name, store_name, doc_name, doc_num, 
                     <p style="margin:0 0 8px 0;">Official Compliance Management Portal &bull; Boisar West, Palghar</p>
                     <p style="margin:0;">
                         Support: <a href="mailto:support@bcwaportal.in">support@bcwaportal.in</a> &bull; 
-                        Portal: <a href="https://bcwa.onrender.com" target="_blank">bcwa.onrender.com</a>
+                        Portal: <a href="https://bcwa-233d5.web.app" target="_blank">bcwa-233d5.web.app</a>
                     </p>
                     <p style="margin-top:12px; font-size:11px; color:#94A3B8;">
                         This is an automated system notification. Please do not reply directly to this email.

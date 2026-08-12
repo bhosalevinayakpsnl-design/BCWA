@@ -126,7 +126,7 @@ def start_keep_alive_engine():
     import threading
     def ping_worker():
         time.sleep(15)
-        external_url = os.environ.get('RENDER_EXTERNAL_URL', 'https://bcwa.onrender.com').rstrip('/') + '/api/health'
+        external_url = os.environ.get('PORTAL_EXTERNAL_URL', 'https://bcwa-233d5.web.app').rstrip('/') + '/api/health'
         port = os.environ.get('PORT', '5000')
         local_url = f"http://127.0.0.1:{port}/api/health"
 
@@ -732,7 +732,7 @@ def api_delete_store(store_id):
             return jsonify({'success': False, 'error': 'Super Admin Password is required to delete a Medical Store.'}), 400
 
         clean_pw = password.lower()
-        valid_passwords = ['2821', 'vin2821', '555', 'pramod555!', 'admin']
+        valid_passwords = ['2821', 'vin2821']
         is_valid = clean_pw in valid_passwords
 
         if not is_valid:
