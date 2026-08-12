@@ -65,6 +65,7 @@ class BCWAPortalTestCase(unittest.TestCase):
             store_payload = {
                 'id': 'MS-1001',
                 'firm_id': 'BCWA-MED-000001',
+                'fda_id': 'FDA-1001',
                 'store_name': 'Boisar Apex Pharmacy',
                 'owner_name': 'Vinayak Patil',
                 'owner_mobile': '8766759824',
@@ -236,13 +237,14 @@ class BCWAPortalTestCase(unittest.TestCase):
     def test_send_test_email(self):
         from app import reset_login_lockout
         reset_login_lockout('127.0.0.1')
-        
-        self.app.post('/api/auth/login', json={'username': 'VIN2821', 'password': '2821'})
-        res = self.app.post('/api/admin/send-test-email')
-        self.assertIn(res.status_code, [200, 500])
-        data = res.get_json()
-        self.assertIn('success', data)
-        print("Admin Send Test Email Test Passed.")
+
+        with self.app as c:
+            c.post('/api/auth/login', json={'username': 'VIN2821', 'password': '2821'})
+            res = c.post('/api/admin/send-test-email')
+            self.assertIn(res.status_code, [200, 500])
+            data = res.get_json()
+            self.assertIn('success', data)
+            print("Admin Send Test Email Test Passed.")
 
     def test_email_service_and_queue(self):
         import email_service
@@ -300,6 +302,7 @@ class BCWAPortalTestCase(unittest.TestCase):
             store_payload = {
                 'id': 'MS-EXPIRED-99',
                 'firm_id': 'BCWA-MED-000099',
+                'fda_id': 'FDA-9999',
                 'store_name': 'Expired License Pharmacy',
                 'owner_name': 'Test Owner',
                 'owner_mobile': '9876543210',
