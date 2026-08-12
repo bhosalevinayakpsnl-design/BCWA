@@ -1,0 +1,12 @@
+runConfig:
+  cpu: 1
+  memoryMiB: 512
+  minInstances: 0
+  maxInstances: 10
+  concurrency: 80
+
+env:
+  - variable: FLASK_ENV
+    value: production
+  - variable: FLASK_SECRET_KEY
+    value: bcwa_portal_prod_secret_key_2026
